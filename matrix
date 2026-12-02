@@ -1,0 +1,57 @@
+# Experiment 4: Strassen's Matrix Multiplication (Divide and Conquer)
+ 
+def add(A, B):    
+    n = len(A)    
+    return [[A[i][j] + B[i][j] for j in range(n)] for i in range(n)] 
+def subtract(A, B):    
+    n = len(A)    
+    return [[A[i][j] - B[i][j] for j in range(n)] for i in range(n)] 
+def get_part(M, row, col, size):          # cut out one quarter of a matrix    
+    return [r[col:col + size] for r in M[row:row + size]] 
+def strassen(A, B):    
+    n = len(A)    
+    if n == 1:                            # smallest case: 1x1 matrix        
+        return [[A[0][0] * B[0][0]]]    
+    half = n // 2                         # DIVIDE into 4 quarters each   
+    A11 = get_part(A, 0, 0, half);    A12 = get_part(A, 0, half, half)    
+    A21 = get_part(A, half, 0, half); A22 = get_part(A, half, half, half)    
+    B11 = get_part(B, 0, 0, half);    B12 = get_part(B, 0, half, half)    
+    B21 = get_part(B, half, 0, half); B22 = get_part(B, half, half, half)   
+    
+    # The 7 Strassen multiplications    
+    M1 = strassen(add(A11, A22), add(B11, B22))    
+    M2 = strassen(add(A21, A22), B11)    
+    M3 = strassen(A11, subtract(B12, B22))    
+    M4 = strassen(A22, subtract(B21, B11))    
+    M5 = strassen(add(A11, A12), B22)    
+    M6 = strassen(subtract(A21, A11), add(B11, B12))    
+    M7 = strassen(subtract(A12, A22), add(B21, B22))    
+    
+    # COMBINE into the 4 quarters of the answer    
+    C11 = add(subtract(add(M1, M4), M5), M7)    
+    C12 = add(M3, M5)    
+    C21 = add(M2, M4)    
+    C22 = add(subtract(add(M1, M3), M2), M6)    
+    
+    # Stick the quarters together    
+    result = []    
+    for i in range(half):        
+        result.append(C11[i] + C12[i])    
+    for i in range(half):        
+        result.append(C21[i] + C22[i])    
+    return result
+    
+A = [[1, 2, 3, 4],     
+    [5, 6, 7, 8],     
+    [9, 10, 11, 12],     
+    [13, 14, 15, 16]]
+B = [[1, 0, 0, 0],     
+    [0, 1, 0, 0],     
+    [0, 0, 1, 0],     
+    [0, 0, 0, 2]]
+ 
+print("Matrix A:");  [print(r) for r in A] 
+print("Matrix B:");  [print(r) for r in B] 
+print("\nA x B using Strassen's method:") 
+for row in strassen(A, B):    
+    print(row)
