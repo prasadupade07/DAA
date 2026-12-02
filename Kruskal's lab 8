@@ -1,0 +1,52 @@
+# Experiment 8: Minimum Cost Spanning Tree (Kruskal's and Prim's Algorithms)
+ 
+edges = [(0, 1, 4), (0, 2, 3), (1, 2, 1), (1, 3, 2), (2, 3, 4), (3, 4, 2), (4, 5, 6), (3, 5, 7)]
+V = 6   # number of cities (0 to 5) 
+
+# ---------- KRUSKAL'S ALGORITHM ---------
+# Idea: sort roads from cheapest to costliest. Take a road only if it does
+#       NOT make a loop.
+parent = list(range(V))         # each city starts as its own group 
+def find(x):                    # which group does city x belong to?    
+    while parent[x] != x:        
+        x = parent[x]    
+    return x 
+
+def kruskal():    
+    total = 0    
+    print("KRUSKAL'S - roads chosen:")    
+    for a, b, cost in sorted(edges, key=lambda e: e[2]):   # cheapest first        
+        ga, gb = find(a), find(b)        
+        if ga != gb:            # different groups -> no loop            
+            parent[ga] = gb     # join the groups            
+            print(f"  {a} - {b}  (cost {cost})")            
+            total += cost    
+    print("  Total cost =", total) 
+kruskal() 
+
+# ---------- PRIM'S ALGORITHM ---------
+# Idea: start from city 0. Repeatedly add the CHEAPEST road that connects 
+#       the tree to a new city. 
+INF = 999999 
+graph = [[INF] * V for _ in range(V)] 
+for a, b, cost in edges:    
+    graph[a][b] = cost    
+    graph[b][a] = cost 
+    
+def prim():    
+    in_tree = [False] * V    
+    in_tree[0] = True                       # start from city 0    
+    total = 0    
+    print("\nPRIM'S - roads chosen:")    
+    for _ in range(V - 1):        
+        best_cost, best_a, best_b = INF, -1, -1        
+        for a in range(V):            
+            if in_tree[a]:                  # look from cities already in tree                
+                for b in range(V):                    
+                    if not in_tree[b] and graph[a][b] < best_cost:                        
+                        best_cost, best_a, best_b = graph[a][b], a, b        
+        in_tree[best_b] = True        
+        print(f"  {best_a} - {best_b}  (cost {best_cost})")        
+        total += best_cost    
+    print("  Total cost =", total) 
+prim()
