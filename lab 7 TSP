@@ -1,0 +1,44 @@
+# Experiment 7: Traveling Salesperson Problem using Dynamic Programming
+distance = [[0, 10, 15, 20],            
+            [10, 0, 35, 25],            
+            [15, 35, 0, 30],            
+            [20, 25, 30, 0]]  
+n= len(distance) 
+
+memo = {}          # saved answers 
+next_city = {}     # remembers the best next step (to print the route) 
+
+def tsp(current, visited):    
+    # visited is a tuple of cities already visited    
+    if len(visited) == n:                       # all cities visited        
+        return distance[current][0]             # return to start city    
+    if (current, visited) in memo:              # already solved? reuse!        
+        return memo[(current, visited)]    
+    
+    best = 999999    
+    for city in range(n):        
+        if city not in visited:            
+            new_visited = tuple(sorted(visited + (city,)))            
+            cost = distance[current][city] + tsp(city, new_visited)            
+            if cost < best:                
+                best = cost                
+                next_city[(current, visited)] = city    
+    memo[(current, visited)] = best             # save the answer    
+    return best 
+
+start_visited = (0,) 
+minimum = tsp(0, start_visited)
+ # Build the route 
+route = [0] 
+current, visited = 0, start_visited 
+while len(visited) < n:    
+    nxt = next_city[(current, visited)]    
+    route.append(nxt)    
+    visited = tuple(sorted(visited + (nxt,)))    
+    current = nxt 
+route.append(0)
+print("Distance table:") 
+for row in distance:    
+    print(row) 
+print("\nMinimum cost of tour =", minimum) 
+print("Best route:", " -> ".join(map(str, route)))
