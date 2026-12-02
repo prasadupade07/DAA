@@ -1,0 +1,66 @@
+# Experiment 3: Binary Search, Merge Sort and Quick Sort (Divide and Conquer)
+
+def binary_search(items, target, low, high):
+    if low > high:                        # nothing left to search 
+        return -1   
+    mid = (low + high) // 2               # DIVIDE: find the middle    
+    if items[mid] == target:
+        return mid
+    elif target < items[mid]:
+        return binary_search(items, target, low, mid - 1)    # left half
+    else:
+        return binary_search(items, target, mid + 1, high)   # right half 
+sorted_list = [5, 12, 23, 34, 45, 56, 78, 89]
+print("Sorted list:", sorted_list)
+target = 56
+result = binary_search(sorted_list, target, 0, len(sorted_list) - 1) 
+print(f"Binary Search: {target} found at position {result}" if result != -1
+    else f"Binary Search: {target} not found") 
+# ---------- 2. MERGE SORT ---------# DIVIDE the list into two halves, sort each half, then MERGE them.
+def merge_sort(items):
+    if len(items) <= 1:                   # 0 or 1 item is already sorted
+        return items
+    mid = len(items) // 2
+    left = merge_sort(items[:mid])        # sort left half    
+    right = merge_sort(items[mid:])       # sort right half    
+    return merge(left, right)             # COMBINE 
+def merge(left, right):    
+    result = []    
+    i = 0    
+    j = 0    
+    while i < len(left) and j < len(right):   # pick the smaller front item        
+        if left[i] <= right[j]:            
+            result.append(left[i])            
+            i += 1        
+        else:            
+            result.append(right[j])            
+            j += 1    
+    result = result + left[i:]            # add leftovers    
+    result = result + right[j:]    
+    return result 
+data = [38, 27, 43, 3, 9, 82, 10] 
+print("\nOriginal list :", data) 
+print("Merge Sort    :", merge_sort(data))
+
+ # ---------- 3. QUICK SORT ---------
+ # Pick a PIVOT. Put smaller items on its left, bigger items on its right. 
+ # Then sort the left and right parts the same way.
+def quick_sort(items, low, high):    
+    if low < high:        
+        p = partition(items, low, high)   # pivot goes to its correct place        
+        quick_sort(items, low, p - 1)     # sort left part        
+        quick_sort(items, p + 1, high)    # sort right part 
+def partition(items, low, high):    
+    pivot = items[high]                   # choose last item as pivot    
+    i = low - 1                           # boundary of the "smaller" area    
+    for j in range(low, high):        
+        if items[j] <= pivot:            
+            i += 1            
+            items[i], items[j] = items[j], items[i]   # swap    
+    items[i + 1], items[high] = items[high], items[i + 1]  # put pivot in place    
+    return i + 1
+    
+data = [38, 27, 43, 3, 9, 82, 10] 
+print("\nOriginal list :", data) 
+quick_sort(data, 0, len(data) - 1) 
+print("Quick Sort    :", data) 
