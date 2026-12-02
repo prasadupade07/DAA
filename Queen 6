@@ -1,0 +1,38 @@
+# Experiment 6: 8-Queens Problem using Backtracking
+ 
+N = 8 
+board = [-1] * N          # board[row] = column where the queen sits 
+count = 0                 # number of solutions found 
+first_solution = None 
+
+def is_safe(row, col):    
+    for r in range(row):                       # check all earlier queens        
+        c = board[r]        
+        if c == col:                           # same column            
+            return False        
+        if abs(c - col) == abs(r - row):       # same diagonal            
+            return False    
+    return True 
+    
+def place_queen(row):    
+    global count, first_solution    
+    if row == N:                               # all queens placed!        
+        count += 1        
+        if first_solution is None:            
+            first_solution = board[:]          # save a copy of first answer        
+        return    
+    for col in range(N):        
+        if is_safe(row, col):            
+            board[row] = col                   # place queen            
+            place_queen(row + 1)               # go to next row            
+            board[row] = -1                    # BACKTRACK: remove queen 
+            
+place_queen(0) 
+
+print("First solution (Q = queen):\n") 
+for r in range(N):    
+    line = ""    
+    for c in range(N):        
+        line += "Q " if first_solution[r] == c else ". " 
+    print(line) 
+print("\nTotal number of solutions for", N, "queens =", count)
